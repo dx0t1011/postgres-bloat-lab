@@ -1,0 +1,22 @@
+# Local Python environment and compiled files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# PostgreSQL cluster and generated logs stay on the local computer
+.runtime/
+*.log
+
+# Local credentials and editor settings
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/
+
+# Untracked exploratory runs
+результаты/pilot.json
+результаты/summary-console.json

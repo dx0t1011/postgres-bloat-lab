@@ -1,0 +1,190 @@
+{
+  "control": {
+    "heap_mib": 156.25,
+    "index_mib": 45.03125,
+    "total_mib": 201.3515625,
+    "maintenance_ms": 0.0005830006557516754,
+    "wal_mib": 0.0,
+    "dead_pct": 83.79,
+    "free_pct": 0.83,
+    "density": 67.58,
+    "fragmentation": 49.98,
+    "reuse_heap_delta_mib": 5.2109375,
+    "queries": {
+      "point": {
+        "median_of_medians_ms": 0.002,
+        "round_medians_ms": [
+          0.002,
+          0.002,
+          0.002
+        ],
+        "min_ms": 0.002,
+        "max_ms": 0.003,
+        "buffers": 4.0
+      },
+      "range": {
+        "median_of_medians_ms": 0.551,
+        "round_medians_ms": [
+          0.551,
+          0.546,
+          0.5545
+        ],
+        "min_ms": 0.536,
+        "max_ms": 0.578,
+        "buffers": 588.0
+      },
+      "scan": {
+        "median_of_medians_ms": 8.6475,
+        "round_medians_ms": [
+          11.173,
+          8.6475,
+          8.3745
+        ],
+        "min_ms": 8.204,
+        "max_ms": 11.401,
+        "buffers": 20000.0
+      }
+    }
+  },
+  "vacuum": {
+    "heap_mib": 156.25,
+    "index_mib": 45.03125,
+    "total_mib": 201.3515625,
+    "maintenance_ms": 206.09108300413936,
+    "wal_mib": 34.30426025390625,
+    "dead_pct": 0.0,
+    "free_pct": 86.11,
+    "density": 9.22,
+    "fragmentation": 49.98,
+    "reuse_heap_delta_mib": 0.0,
+    "queries": {
+      "point": {
+        "median_of_medians_ms": 0.002,
+        "round_medians_ms": [
+          0.002,
+          0.002,
+          0.002
+        ],
+        "min_ms": 0.002,
+        "max_ms": 0.004,
+        "buffers": 4.0
+      },
+      "range": {
+        "median_of_medians_ms": 0.181,
+        "round_medians_ms": [
+          0.179,
+          0.181,
+          0.1875
+        ],
+        "min_ms": 0.174,
+        "max_ms": 0.192,
+        "buffers": 240.0
+      },
+      "scan": {
+        "median_of_medians_ms": 13.448,
+        "round_medians_ms": [
+          13.295,
+          13.448,
+          13.469000000000001
+        ],
+        "min_ms": 12.867,
+        "max_ms": 14.153,
+        "buffers": 20000.0
+      }
+    }
+  },
+  "reindex": {
+    "heap_mib": 156.25,
+    "index_mib": 5.1875,
+    "total_mib": 161.5078125,
+    "maintenance_ms": 105.32570799841778,
+    "wal_mib": 30.055282592773438,
+    "dead_pct": 0.0,
+    "free_pct": 84.62,
+    "density": 90.0,
+    "fragmentation": 0.0,
+    "reuse_heap_delta_mib": 5.2109375,
+    "queries": {
+      "point": {
+        "median_of_medians_ms": 0.002,
+        "round_medians_ms": [
+          0.002,
+          0.002,
+          0.002
+        ],
+        "min_ms": 0.001,
+        "max_ms": 0.004,
+        "buffers": 4.0
+      },
+      "range": {
+        "median_of_medians_ms": 0.188,
+        "round_medians_ms": [
+          0.192,
+          0.188,
+          0.178
+        ],
+        "min_ms": 0.171,
+        "max_ms": 0.216,
+        "buffers": 179.0
+      },
+      "scan": {
+        "median_of_medians_ms": 8.855,
+        "round_medians_ms": [
+          8.414,
+          8.855,
+          11.447
+        ],
+        "min_ms": 8.174,
+        "max_ms": 11.671,
+        "buffers": 20000.0
+      }
+    }
+  },
+  "full": {
+    "heap_mib": 20.8359375,
+    "index_mib": 5.1875,
+    "total_mib": 26.03125,
+    "maintenance_ms": 135.2515409962507,
+    "wal_mib": 25.564292907714844,
+    "dead_pct": 0.0,
+    "free_pct": 0.84,
+    "density": 90.0,
+    "fragmentation": 0.0,
+    "reuse_heap_delta_mib": 5.2109375,
+    "queries": {
+      "point": {
+        "median_of_medians_ms": 0.002,
+        "round_medians_ms": [
+          0.002,
+          0.002,
+          0.002
+        ],
+        "min_ms": 0.001,
+        "max_ms": 0.002,
+        "buffers": 4.0
+      },
+      "range": {
+        "median_of_medians_ms": 0.175,
+        "round_medians_ms": [
+          0.16,
+          0.175,
+          0.176
+        ],
+        "min_ms": 0.158,
+        "max_ms": 0.185,
+        "buffers": 104.0
+      },
+      "scan": {
+        "median_of_medians_ms": 5.723,
+        "round_medians_ms": [
+          5.728,
+          5.723,
+          5.7105
+        ],
+        "min_ms": 5.518,
+        "max_ms": 5.796,
+        "buffers": 2667.0
+      }
+    }
+  }
+}
