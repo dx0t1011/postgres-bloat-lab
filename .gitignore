@@ -19,4 +19,6 @@ __pycache__/
 
 # Untracked exploratory runs
 результаты/pilot.json
+результаты/*.metrics.csv
+результаты/demo-check.json
 результаты/summary-console.json

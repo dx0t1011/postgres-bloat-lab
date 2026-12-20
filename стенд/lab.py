@@ -143,7 +143,7 @@ def benchmark(c, point_key, repeats):
                       'min_ms':min(times),'max_ms':max(times),'plans':plans}
     return result
 
-def flat_metrics(out):
+def flat_metrics(out, target):
     rows=[]
     for r in out['runs']:
         for phase in ['before','after','reuse']:
@@ -153,9 +153,55 @@ def flat_metrics(out):
             for idx,stats in m['indexes'].items():
                 row.update({idx+'_'+k:v for k,v in stats.items()})
             rows.append(row)
-    f=ROOT/'результаты'/'metrics.csv'
+    # Keep short demonstration runs separate from the main experiment's CSV.
+    f=(ROOT/'результаты'/'metrics.csv' if target.name == 'experiment.json'
+       else target.with_name(target.stem + '.metrics.csv'))
     with f.open('w',newline='') as stream:
         writer=csv.DictWriter(stream,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
+    return f
+
+def show_graphs(out):
+    """Show measured medians from this run without changing its data."""
+    methods=[('control','Без обслуживания'),('vacuum','VACUUM'),
+             ('reindex','REINDEX'),('full','VACUUM FULL')]
+    runs=out.get('runs', [])
+    if not runs:
+        raise ValueError('В файле нет завершённых результатов эксперимента')
+    params=out.get('parameters', {})
+    rounds=len({r['round'] for r in runs})
+    print('\nРЕЗУЛЬТАТЫ ЭКСПЕРИМЕНТА')
+    print(f"Исходных строк: {params.get('rows', 'не указано')}; "
+          f"повторов: {rounds}. Для нескольких повторов показана медиана.")
+
+    def chart(title, units, measure, decimals=2):
+        values=[]
+        for method,label in methods:
+            group=[measure(r) for r in runs if r['method']==method]
+            if group:
+                values.append((label,statistics.median(group)))
+        if not values:
+            return
+        limit=max(value for _,value in values)
+        print('\n'+title+' ('+units+')')
+        for label,value in values:
+            length=round(30*value/limit) if limit else 0
+            if value>0 and length==0:
+                length=1
+            print(f"  {label:<18} | {'█'*length:<30} {value:8.{decimals}f}")
+        print('  Чем длиннее полоса, тем больше значение в этом графике.')
+
+    chart('Размер таблицы после обслуживания', 'МиБ',
+          lambda r:r['after']['sizes']['heap_bytes']/2**20)
+    chart('Размер двух индексов после обслуживания', 'МиБ',
+          lambda r:r['after']['sizes']['indexes_bytes']/2**20)
+    chart('Свободное место в таблице после обслуживания', '%',
+          lambda r:r['after']['heap']['free_percent'])
+    chart('Плотность листовых страниц вторичного индекса', '%',
+          lambda r:r['after']['indexes']['operations_sort_idx']['avg_leaf_density'])
+    chart('Время диапазонного запроса — медиана измерений', 'мс',
+          lambda r:r['benchmark']['range']['median_ms'], decimals=3)
+    print('\nРазмеры указаны до повторной вставки. Время относится к этому запуску;')
+    print('его нельзя напрямую сравнивать с графиками из основной серии без оговорок.')
 
 def experiment(args):
     start();out={'parameters':vars(args),'runs':[],'sources':[]}
@@ -204,7 +250,7 @@ def experiment(args):
                         if not exact:raise AssertionError('Full row comparison failed')
                         c.execute('''INSERT INTO operations SELECT g,
                           (g::bigint*104729+%s)::bigint %% 1000000007,(g %% 10000)::int,
-                          repeat(md5(g::text),4) FROM generate_series(%s,%s) g''',
+                          repeat(md5(g::text),4) FROM generate_series(%s::bigint,%s::bigint) g''',
                                   (seed,args.rows+1,args.rows+args.rows//10))
                         reuse=collect(c)
                         record={'round':rnd,'method':method,'command':command,
@@ -218,8 +264,10 @@ def experiment(args):
                 finally:
                     admin.execute(sql.SQL('DROP DATABASE {}').format(sql.Identifier(db)))
             admin.execute(sql.SQL('DROP DATABASE {}').format(sql.Identifier(source)))
-    flat_metrics(out);save(target,out)
+    csv_path=flat_metrics(out,target);save(target,out)
     print('completed:',target,flush=True)
+    print('CSV:',csv_path,flush=True)
+    show_graphs(out)
 
 def monitor(args):
     with connect(args.database) as c:save(Path(args.output),collect(c))
@@ -231,12 +279,21 @@ def main():
     run=sub.add_parser('run');run.add_argument('--rows',type=int,default=300000)
     run.add_argument('--rounds',type=int,default=3);run.add_argument('--repeats',type=int,default=10)
     run.add_argument('--output',default='experiment.json')
+    graph=sub.add_parser('graphs', help='Показать графики из сохранённого JSON')
+    graph.add_argument('--input',default='experiment.json',help='Имя файла в папке результаты или полный путь')
     mon=sub.add_parser('monitor');mon.add_argument('--database',required=True)
     mon.add_argument('--output',required=True)
     args=p.parse_args()
     if args.action=='start':start()
     elif args.action=='stop':stop()
     elif args.action=='run':experiment(args)
+    elif args.action=='graphs':
+        path=Path(args.input)
+        if not path.is_absolute():path=ROOT/'результаты'/path
+        try:
+            show_graphs(json.loads(path.read_text()))
+        except (OSError,ValueError,KeyError) as exc:
+            p.exit(1, f'Не удалось показать графики из {path}: {exc}\n')
     else:monitor(args)
 
 if __name__=='__main__':main()
