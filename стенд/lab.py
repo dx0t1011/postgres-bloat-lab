@@ -160,7 +160,7 @@ def flat_metrics(out, target):
         writer=csv.DictWriter(stream,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
     return f
 
-def show_graphs(out):
+def show_graphs(out, source=None, saved=False):
     """Show measured medians from this run without changing its data."""
     methods=[('control','Без обслуживания'),('vacuum','VACUUM'),
              ('reindex','REINDEX'),('full','VACUUM FULL')]
@@ -170,6 +170,14 @@ def show_graphs(out):
     params=out.get('parameters', {})
     rounds=len({r['round'] for r in runs})
     print('\nРЕЗУЛЬТАТЫ ЭКСПЕРИМЕНТА')
+    if source is not None:
+        print(f'Источник: {source}')
+        if saved and source.name == 'experiment.json':
+            print('Показаны сохранённые результаты основной серии из курсовой.')
+        elif not saved:
+            print('Показаны результаты только что выполненного эксперимента.')
+        else:
+            print('Показаны сохранённые результаты выбранного файла.')
     print(f"Исходных строк: {params.get('rows', 'не указано')}; "
           f"повторов: {rounds}. Для нескольких повторов показана медиана.")
 
@@ -200,8 +208,7 @@ def show_graphs(out):
           lambda r:r['after']['indexes']['operations_sort_idx']['avg_leaf_density'])
     chart('Время диапазонного запроса — медиана измерений', 'мс',
           lambda r:r['benchmark']['range']['median_ms'], decimals=3)
-    print('\nРазмеры указаны до повторной вставки. Время относится к этому запуску;')
-    print('его нельзя напрямую сравнивать с графиками из основной серии без оговорок.')
+    print('\nРазмеры указаны до повторной вставки. Время относится к указанной серии.')
 
 def experiment(args):
     start();out={'parameters':vars(args),'runs':[],'sources':[]}
@@ -267,7 +274,7 @@ def experiment(args):
     csv_path=flat_metrics(out,target);save(target,out)
     print('completed:',target,flush=True)
     print('CSV:',csv_path,flush=True)
-    show_graphs(out)
+    show_graphs(out, source=target)
 
 def monitor(args):
     with connect(args.database) as c:save(Path(args.output),collect(c))
@@ -291,7 +298,7 @@ def main():
         path=Path(args.input)
         if not path.is_absolute():path=ROOT/'результаты'/path
         try:
-            show_graphs(json.loads(path.read_text()))
+            show_graphs(json.loads(path.read_text()), source=path, saved=True)
         except (OSError,ValueError,KeyError) as exc:
             p.exit(1, f'Не удалось показать графики из {path}: {exc}\n')
     else:monitor(args)
